@@ -12,8 +12,14 @@ import { PrismaClient, type Role } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { fromZonedTime, formatInTimeZone } from "date-fns-tz";
 import { installDefaultContent } from "../src/lib/setup/defaults";
+import { databaseUrls } from "../src/lib/db-url.mjs";
 
-const db = new PrismaClient();
+try {
+  process.loadEnvFile(".env");
+} catch {
+  // no .env file: variables come from the environment
+}
+const db = new PrismaClient({ datasourceUrl: databaseUrls().pooled });
 const TZ = "Africa/Casablanca";
 const DEMO = process.argv.includes("--demo");
 

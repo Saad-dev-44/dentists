@@ -5,10 +5,11 @@ generator client {
   provider = "prisma-client-js"
 }
 
+// The app resolves the real connection strings itself (src/lib/db-url.mjs),
+// so any provider's variable names work. Migrations: scripts/db-migrate.mjs.
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DATABASE_URL_UNPOOLED")
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 // ─────────────────────────────────────────────

@@ -33,7 +33,9 @@ Le propriétaire choisit le mot de passe du membre (ou le laisse générer) et p
 
 1. **Importer le dépôt** dans Vercel (framework détecté automatiquement).
 2. **Base de données** : Vercel → *Storage* → *Create* → **Neon (Postgres)** → connecter au projet.
-   Les variables `DATABASE_URL` et `DATABASE_URL_UNPOOLED` sont ajoutées automatiquement.
+   Cocher **Production** et **Preview**, puis **Redeploy**. Les variables sont ajoutées automatiquement
+   (le nom exact importe peu : `DATABASE_URL`, `POSTGRES_URL`, avec ou sans préfixe — voir `src/lib/db-url.mjs`).
+   Sans base connectée, le build s'arrête avec un message expliquant quoi faire.
 3. **Variables d'environnement** (Settings → Environment Variables) :
    - `SETUP_KEY` : un code secret de votre choix, demandé à l'écran d'installation (recommandé).
    - `NEXT_PUBLIC_SITE_URL` : l'URL finale, ex. `https://www.drakramlefrarni.com` (optionnel au début).
@@ -50,7 +52,7 @@ Le propriétaire choisit le mot de passe du membre (ou le laisse générer) et p
 Prérequis : Node.js 20+ et PostgreSQL.
 
 ```bash
-cp .env.example .env          # puis adapter DATABASE_URL / DATABASE_URL_UNPOOLED
+cp .env.example .env          # puis adapter DATABASE_URL
 npm install
 npx prisma migrate dev        # crée les tables
 npm run dev                   # puis ouvrir http://localhost:3000/admin → installation
