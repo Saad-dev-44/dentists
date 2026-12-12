@@ -1,0 +1,283 @@
+// Cabinet Dentaire Dr. Akram Lefrarni — database schema
+// PostgreSQL (Neon / Vercel Postgres / Supabase / any Postgres 14+)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ─────────────────────────────────────────────
+// Staff accounts & security
+// ─────────────────────────────────────────────
+
+enum Role {
+  OWNER      // Propriétaire : accès total, gère les comptes
+  ADMIN      // Administrateur : tout sauf la gestion des propriétaires
+  DENTIST    // Praticien : agenda + dossiers patients complets
+  SECRETARY  // Secrétaire : agenda, patients, messages
+  ASSISTANT  // Assistant(e) : planning et patients en lecture
+}
+
+model User {
+  id                 String    @id @default(cuid())
+  name               String
+  email              String    @unique
+  phone              String?
+  passwordHash       String
+  role               Role      @default(SECRETARY)
+  active             Boolean   @default(true)
+  mustChangePassword Boolean   @default(false)
+  color              String    @default("#1E9BD7") // couleur dans l'agenda
+  failedLogins       Int       @default(0)
+  lockedUntil        DateTime?
+  lastLoginAt        DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  sessions             Session[]
+  activity             ActivityLog[]
+  appointmentsAsDoctor Appointment[] @relation("AppointmentDentist")
+  appointmentsCreated  Appointment[] @relation("AppointmentCreator")
+  patientNotes         PatientNote[]
+}
+
+model Session {
+  id        String   @id // sha256(token)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  lastSeen  DateTime @default(now())
+
+  @@index([userId])
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String // ex: appointment.confirm
+  entity    String? // ex: Appointment
+  entityId  String?
+  summary   String?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([userId])
+}
+
+// ─────────────────────────────────────────────
+// Patients & appointments
+// ─────────────────────────────────────────────
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+model Patient {
+  id          String    @id @default(cuid())
+  firstName   String
+  lastName    String
+  phone       String
+  email       String?
+  birthDate   DateTime?
+  gender      Gender?
+  cin         String?
+  address     String?
+  insurance   String? // CNSS, CNOPS, mutuelle…
+  allergies   String? // informations médicales sensibles
+  medicalInfo String?
+  locale      String    @default("fr")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  appointments Appointment[]
+  notes        PatientNote[]
+
+  @@index([phone])
+  @@index([lastName, firstName])
+}
+
+model PatientNote {
+  id        String   @id @default(cuid())
+  patientId String
+  patient   Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  authorId  String?
+  author    User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([patientId])
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum AppointmentSource {
+  WEBSITE
+  PHONE
+  WALK_IN
+  STAFF
+}
+
+model Appointment {
+  id            String            @id @default(cuid())
+  reference     String            @unique
+  patientId     String
+  patient       Patient           @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  serviceId     String?
+  service       Service?          @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  dentistId     String?
+  dentist       User?             @relation("AppointmentDentist", fields: [dentistId], references: [id], onDelete: SetNull)
+  createdById   String?
+  createdBy     User?             @relation("AppointmentCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  startsAt      DateTime
+  endsAt        DateTime
+  status        AppointmentStatus @default(PENDING)
+  source        AppointmentSource @default(WEBSITE)
+  patientNote   String? // message laissé par le patient
+  internalNote  String? // note interne équipe
+  cancelReason  String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([startsAt])
+  @@index([status])
+  @@index([patientId])
+}
+
+// ─────────────────────────────────────────────
+// Website content (multilingue FR / AR / EN)
+// ─────────────────────────────────────────────
+
+model Service {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  icon        String   @default("sparkles")
+  image       String?
+  nameFr      String
+  nameAr      String
+  nameEn      String
+  summaryFr   String
+  summaryAr   String
+  summaryEn   String
+  bodyFr      String   @default("")
+  bodyAr      String   @default("")
+  bodyEn      String   @default("")
+  durationMin Int      @default(30)
+  bookable    Boolean  @default(true)
+  featured    Boolean  @default(false)
+  published   Boolean  @default(true)
+  position    Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  appointments Appointment[]
+  cases        GalleryCase[]
+}
+
+model GalleryCase {
+  id          String   @id @default(cuid())
+  image       String
+  titleFr     String
+  titleAr     String
+  titleEn     String
+  serviceId   String?
+  service     Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  published   Boolean  @default(true)
+  position    Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+enum ReviewSource {
+  GOOGLE
+  WEBSITE
+  INSTAGRAM
+}
+
+model Review {
+  id        String       @id @default(cuid())
+  author    String
+  rating    Int          @default(5)
+  body      String
+  source    ReviewSource @default(GOOGLE)
+  published Boolean      @default(true)
+  position  Int          @default(0)
+  createdAt DateTime     @default(now())
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String?
+  email     String?
+  subject   String?
+  body      String
+  locale    String   @default("fr")
+  read      Boolean  @default(false)
+  archived  Boolean  @default(false)
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([read, createdAt])
+}
+
+// ─────────────────────────────────────────────
+// Schedule & clinic settings
+// ─────────────────────────────────────────────
+
+model OpeningHour {
+  dayOfWeek  Int     @id // 0 = dimanche … 6 = samedi
+  isOpen     Boolean @default(true)
+  openTime   String  @default("09:00")
+  closeTime  String  @default("18:30")
+  breakStart String?
+  breakEnd   String?
+}
+
+model ClosedDay {
+  id        String   @id @default(cuid())
+  date      DateTime @unique @db.Date
+  reasonFr  String?
+  createdAt DateTime @default(now())
+}
+
+model Settings {
+  id               Int      @id @default(1)
+  clinicName       String   @default("Cabinet Dentaire Dr. Akram Lefrarni")
+  doctorName       String   @default("Dr. Akram Lefrarni")
+  phone            String   @default("05 36 68 89 39")
+  whatsapp         String?
+  email            String?
+  instagram        String?  @default("dr.akramlefrarni")
+  facebook         String?
+  addressFr        String   @default("")
+  addressAr        String   @default("")
+  addressEn        String   @default("")
+  mapsUrl          String?
+  latitude         Float?
+  longitude        Float?
+  announcementFr   String?
+  announcementAr   String?
+  announcementEn   String?
+  slotMinutes      Int      @default(30)
+  minNoticeHours   Int      @default(2)
+  maxDaysAhead     Int      @default(45)
+  slotCapacity     Int      @default(1)
+  bookingEnabled   Boolean  @default(true)
+  updatedAt        DateTime @updatedAt
+}
