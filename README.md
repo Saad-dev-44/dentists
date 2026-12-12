@@ -20,52 +20,44 @@ Site vitrine trilingue (FR / AR / EN) + espace d'administration complet pour le 
 
 | Rôle | Accès |
 | --- | --- |
-| **Propriétaire** (OWNER) | Tout, y compris l'équipe et les autres propriétaires |
-| **Administrateur** (ADMIN) | Tout sauf la gestion des propriétaires |
-| **Dentiste** (DENTIST) | Agenda, patients + dossier médical, contenu des soins |
+| **Propriétaire** (OWNER) | Tout. **Seul le propriétaire crée et gère les comptes de l'équipe.** |
+| **Administrateur** (ADMIN) | Tout sauf la gestion des comptes |
+| **Dentiste** (DENTIST) | Agenda, patients + dossier médical, horaires |
 | **Secrétaire** (SECRETARY) | Rendez-vous, patients (sans dossier médical), messages |
 | **Assistant(e)** (ASSISTANT) | Consultation de l'agenda et des patients |
 
-La matrice complète est visible dans **Admin → Équipe** et définie dans `src/lib/auth/permissions.ts`.
-Chaque nouveau membre reçoit un mot de passe temporaire et doit le changer à sa première connexion.
+La matrice complète est visible dans **Admin → Équipe & accès** et définie dans `src/lib/auth/permissions.ts`.
+Le propriétaire choisit le mot de passe du membre (ou le laisse générer) et peut exiger qu'il soit changé à la première connexion.
+
+## Mise en ligne sur Vercel (sans terminal)
+
+1. **Importer le dépôt** dans Vercel (framework détecté automatiquement).
+2. **Base de données** : Vercel → *Storage* → *Create* → **Neon (Postgres)** → connecter au projet.
+   Les variables `DATABASE_URL` et `DATABASE_URL_UNPOOLED` sont ajoutées automatiquement.
+3. **Variables d'environnement** (Settings → Environment Variables) :
+   - `SETUP_KEY` : un code secret de votre choix, demandé à l'écran d'installation (recommandé).
+   - `NEXT_PUBLIC_SITE_URL` : l'URL finale, ex. `https://www.drakramlefrarni.com` (optionnel au début).
+   - `BLOB_READ_WRITE_TOKEN` : Vercel → *Storage* → *Blob* (pour uploader des images depuis l'admin).
+4. **Deploy**. Les tables sont créées automatiquement pendant le build.
+5. Ouvrir **`/admin`** → l'écran **Installation** s'affiche :
+   saisir le code `SETUP_KEY`, le nom, l'e-mail et le mot de passe du propriétaire.
+   Le contenu du site (soins, galerie, avis, horaires, adresse) est installé automatiquement.
+   Cet écran se ferme définitivement dès que le compte propriétaire existe.
+6. Le tableau de bord guide ensuite : **créer les comptes de l'équipe**, vérifier les horaires, compléter les paramètres.
 
 ## Développement local
 
 Prérequis : Node.js 20+ et PostgreSQL.
 
 ```bash
-cp .env.example .env          # puis adapter DATABASE_URL / DIRECT_URL
+cp .env.example .env          # puis adapter DATABASE_URL / DATABASE_URL_UNPOOLED
 npm install
 npx prisma migrate dev        # crée les tables
-npm run db:seed               # contenu du cabinet + compte propriétaire
-npm run db:seed -- --demo     # (optionnel) comptes, patients et RDV de démonstration
-npm run dev
+npm run dev                   # puis ouvrir http://localhost:3000/admin → installation
 ```
 
-- Site : http://localhost:3000 (redirige vers `/fr`, `/ar` ou `/en` selon la langue du navigateur)
-- Admin : http://localhost:3000/admin/login
-
-Comptes de démonstration (`--demo`, mot de passe `Demo2027!`) : `secretaire@demo.ma`, `assistante@demo.ma`, `gestion@demo.ma`.
-
-## Déploiement sur Vercel
-
-1. **Importer le dépôt** dans Vercel (framework détecté automatiquement).
-2. **Base de données** : Vercel → *Storage* → *Neon (Postgres)* → connecter au projet.
-   Neon ajoute `DATABASE_URL` (pooled) et `DATABASE_URL_UNPOOLED`. Ajouter manuellement :
-   - `DIRECT_URL` = la valeur de `DATABASE_URL_UNPOOLED`
-3. **Variables d'environnement** :
-   - `NEXT_PUBLIC_SITE_URL` = l'URL finale (ex. `https://www.drakramlefrarni.com`)
-   - `SEED_OWNER_EMAIL`, `SEED_OWNER_NAME`, `SEED_OWNER_PASSWORD` (utilisés uniquement par le seed)
-   - `BLOB_READ_WRITE_TOKEN` : Vercel → *Storage* → *Blob* (nécessaire pour uploader des images depuis l'admin)
-4. **Déployer**. Le script `build` exécute `prisma migrate deploy` : les tables sont créées automatiquement.
-5. **Seed initial (une seule fois)**, depuis votre machine avec les variables de production :
-   ```bash
-   npx vercel env pull .env.production.local
-   npx tsx --env-file=.env.production.local prisma/seed.ts
-   ```
-   (ou copier temporairement `DATABASE_URL` / `DIRECT_URL` de production dans `.env` puis `npm run db:seed`).
-   Sans `--demo` : uniquement le contenu réel du cabinet et le compte propriétaire.
-6. Se connecter sur `/admin/login`, puis créer les comptes de l'équipe dans **Équipe**.
+Données de démonstration (optionnel, uniquement en local) : `npm run db:seed -- --demo`
+ajoute des comptes (`secretaire@demo.ma`, `assistante@demo.ma`, `gestion@demo.ma`, mot de passe `Demo2027!`), des patients et des rendez-vous.
 
 ## Migration vers l'hébergement du client
 
@@ -93,7 +85,7 @@ Le projet est une application Next.js standard (Node.js) : il ne dépend pas de 
 | `npm run build` | Build de production (avec `prisma migrate deploy`) |
 | `npm run build:local` | Build sans appliquer les migrations |
 | `npm run db:migrate` | Créer / appliquer une migration en développement |
-| `npm run db:seed` | Contenu initial + compte propriétaire (`-- --demo` pour les données de démo) |
+| `npm run db:seed` | (dev) Contenu initial, `-- --demo` pour les données de démonstration |
 | `npm run db:studio` | Explorer la base avec Prisma Studio |
 | `npm run typecheck` / `npm run lint` | Vérifications |
 
@@ -103,6 +95,7 @@ Le projet est une application Next.js standard (Node.js) : il ne dépend pas de 
 prisma/                 schéma, migrations, seed (contenu réel du cabinet)
 public/images/          logo, photos de l'équipe et cas cliniques
 src/proxy.ts            redirection de langue + protection /admin
+src/app/admin/setup/    écran d'installation (premier lancement)
 src/app/[lang]/         site public (fr / ar / en)
 src/app/admin/          espace d'administration
 src/app/api/            créneaux disponibles, recherche patients
@@ -119,3 +112,4 @@ src/components/admin/   composants de l'admin
 - Toutes les autorisations sont vérifiées côté serveur (DAL + Server Actions), pas seulement dans l'interface.
 - Formulaires publics : validation Zod, champ piège anti-spam, limitation par IP / téléphone.
 - `/admin` est exclu de l'indexation (`noindex`, `robots.txt`).
+- L'écran d'installation n'existe que tant qu'aucun compte n'a été créé, et peut être protégé par `SETUP_KEY`.

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, CalendarCheck, Clock, Phone } from "lucide-react";
 import { getGallery, getServices, getSettings } from "@/lib/content";
+import { DEFAULT_SERVICES } from "@/lib/setup/defaults";
 import { getDictionary, hasLocale, locales, pick } from "@/lib/i18n";
 import { telHref } from "@/lib/utils";
 import { ServiceIcon } from "@/components/site/icons";
@@ -12,7 +13,9 @@ import { CtaBand } from "@/components/site/cta-band";
 
 export async function generateStaticParams() {
   const services = await getServices();
-  return locales.flatMap((lang) => services.map((s) => ({ lang, slug: s.slug })));
+  // First deploy: the database is still empty until the setup screen runs.
+  const slugs = services.length ? services.map((s) => s.slug) : DEFAULT_SERVICES.map((s) => s.slug);
+  return locales.flatMap((lang) => slugs.map((slug) => ({ lang, slug })));
 }
 
 async function load(slug: string) {

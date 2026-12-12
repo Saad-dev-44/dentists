@@ -24,7 +24,7 @@ export function proxy(req: NextRequest) {
   // ── Staff area: optimistic check only (real authorization happens server-side in the DAL)
   if (pathname.startsWith("/admin")) {
     const hasSession = req.cookies.has(SESSION_COOKIE);
-    if (!hasSession && pathname !== "/admin/login") {
+    if (!hasSession && pathname !== "/admin/login" && pathname !== "/admin/setup") {
       const url = req.nextUrl.clone();
       url.pathname = "/admin/login";
       url.search = pathname === "/admin" ? "" : `?next=${encodeURIComponent(pathname)}`;

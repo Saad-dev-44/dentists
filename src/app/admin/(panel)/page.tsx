@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarCheck, CalendarClock, Hourglass, Inbox, Plus, UserPlus } from "lucide-react";
+import { ArrowRight, CalendarCheck, CalendarClock, Clock, Hourglass, Inbox, Plus, Settings2, UserPlus, Users } from "lucide-react";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth/dal";
 import { can } from "@/lib/auth/permissions";
@@ -16,6 +16,8 @@ export const metadata: Metadata = { title: "Tableau de bord" };
 export default async function DashboardPage({ searchParams }: PageProps<"/admin">) {
   const user = await requirePermission("dashboard.view");
   const denied = (await searchParams).denied;
+  // Owner alone in the system → show the getting-started card.
+  const onboarding = user.role === "OWNER" && (await db.user.count()) === 1;
   const canManage = can(user.role, "appointments.manage");
   const today = clinicDateKey();
   const { start, end } = clinicDayRange(today);
@@ -49,6 +51,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin"
           Vous n&apos;avez pas accès à cette page avec votre rôle actuel.
         </p>
       )}
+      {onboarding && <GettingStarted />}
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-sm font-semibold text-ink/40 first-letter:uppercase">{formatClinicDate(new Date(), "fr", { year: "numeric" })}</p>
@@ -134,5 +137,43 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin"
         </div>
       </div>
     </>
+  );
+}
+
+const STEPS = [
+  {
+    href: "/admin/team",
+    icon: Users,
+    title: "Créer les comptes de l'équipe",
+    text: "Administrateurs, secrétaires, assistant(e)s : chacun son accès et ses droits.",
+  },
+  { href: "/admin/schedule", icon: Clock, title: "Vérifier les horaires", text: "Horaires d'ouverture, jours fermés et règles de réservation." },
+  { href: "/admin/settings", icon: Settings2, title: "Compléter les paramètres", text: "Téléphone, WhatsApp, e-mail, réseaux sociaux et annonce du site." },
+];
+
+function GettingStarted() {
+  return (
+    <Card className="mb-8 overflow-hidden">
+      <div className="bg-gradient-to-br from-brand-600 to-brand-800 px-6 py-5 text-white">
+        <p className="text-xs font-bold tracking-widest text-white/60 uppercase">Installation terminée</p>
+        <p className="mt-1 text-xl font-extrabold">Le site est en ligne. Prochaines étapes :</p>
+      </div>
+      <div className="grid divide-y divide-ink/5 md:grid-cols-3 md:divide-x md:divide-y-0 rtl:md:divide-x-reverse">
+        {STEPS.map((s, i) => (
+          <Link key={s.href} href={s.href} className="group flex gap-4 p-5 transition hover:bg-brand-50/60">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 group-hover:bg-white">
+              <s.icon className="size-5" />
+            </span>
+            <span className="min-w-0">
+              <span className="flex items-center gap-1.5 font-bold">
+                {i + 1}. {s.title}
+                <ArrowRight className="size-3.5 opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100" />
+              </span>
+              <span className="mt-0.5 block text-sm text-ink/50">{s.text}</span>
+            </span>
+          </Link>
+        ))}
+      </div>
+    </Card>
   );
 }

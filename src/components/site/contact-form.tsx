@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { Check, Loader2, Send } from "lucide-react";
+import { keepValues } from "@/lib/submit";
 import { submitContact, type ContactState } from "@/lib/actions/public";
 import type { Dictionary, Locale } from "@/lib/i18n";
 
@@ -20,7 +21,7 @@ export function ContactForm({ t, locale }: { t: Dictionary["contact"]; locale: L
   }
 
   return (
-    <form action={action} className="grid gap-4 sm:grid-cols-2">
+    <form onSubmit={keepValues(action)} className="grid gap-4 sm:grid-cols-2">
       <input type="hidden" name="locale" value={locale} />
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
       <label className="sm:col-span-2">

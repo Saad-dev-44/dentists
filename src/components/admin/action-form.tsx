@@ -1,14 +1,18 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { createContext, use, useActionState, useEffect, useRef } from "react";
 import { useFormStatus } from "react-dom";
 import { CheckCircle2, Loader2, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { keepValues } from "@/lib/submit";
 import { buttonClass, type ButtonVariant } from "./ui";
 
 type Result = { ok: boolean; message?: string; error?: string; data?: Record<string, unknown> } | null;
 
-/** Form bound to a server action, with pending state + inline feedback. */
+/** Pending state of forms submitted through `keepValues` (useFormStatus can't see them). */
+export const FormPending = createContext(false);
+
+/** Form bound to a server action, with pending state + inline feedback. Values are kept on error. */
 export function ActionForm({
   action,
   children,
@@ -24,7 +28,7 @@ export function ActionForm({
   onSuccess?: (r: NonNullable<Result>) => void;
   showMessage?: boolean;
 }) {
-  const [state, formAction] = useActionState(action, null);
+  const [state, formAction, pending] = useActionState(action, null);
   const ref = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -35,10 +39,12 @@ export function ActionForm({
   }, [state, resetOnSuccess, onSuccess]);
 
   return (
-    <form ref={ref} action={formAction} className={className}>
-      {children}
-      {showMessage && <FormMessage state={state} />}
-    </form>
+    <FormPending value={pending}>
+      <form ref={ref} onSubmit={keepValues(formAction)} className={className}>
+        {children}
+        {showMessage && <FormMessage state={state} />}
+      </form>
+    </FormPending>
   );
 }
 
@@ -75,7 +81,8 @@ export function SubmitButton({
   name?: string;
   value?: string;
 }) {
-  const { pending } = useFormStatus();
+  const status = useFormStatus();
+  const pending = status.pending || use(FormPending);
   return (
     <button
       type="submit"

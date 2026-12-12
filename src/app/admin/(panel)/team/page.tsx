@@ -7,7 +7,7 @@ import { assignableRoles, canManageUser, PERMISSIONS, ROLE_DESCRIPTIONS, ROLE_LA
 import { createUser, deleteUser, resetUserPassword, updateUser } from "@/lib/actions/admin/users";
 import { formatClinicDateTime } from "@/lib/time";
 import { ActionButton, ActionForm, SubmitButton } from "@/components/admin/action-form";
-import { CreateUserForm, ResetPasswordButton } from "@/components/admin/credentials";
+import { CreateUserForm, PasswordField, ResetPasswordButton } from "@/components/admin/credentials";
 import { Avatar, Badge, Card, CardHeader, Field, PageHeader, RoleBadge } from "@/components/admin/ui";
 
 /** Staff pages render per request (session + live data). */
@@ -57,11 +57,11 @@ export default async function TeamPage() {
 
   return (
     <>
-      <PageHeader title="Équipe & accès" description="Chaque membre a son propre compte. Les droits dépendent du rôle attribué." />
+      <PageHeader title="Équipe & accès" description="Chaque membre a son propre compte. Vous seul(e), en tant que propriétaire, créez et gérez les comptes." />
       <div className="grid gap-6 xl:grid-cols-3">
         <div className="space-y-3 xl:col-span-2">
           {users.map((u) => {
-            const editable = canManageUser(actor.role, u.role);
+            const editable = canManageUser(actor.role);
             return (
               <Card key={u.id} className="p-5">
                 <details>
@@ -151,7 +151,7 @@ export default async function TeamPage() {
 
         <div className="space-y-6">
           <Card className="h-fit">
-            <CardHeader title="Nouveau compte" description="Un mot de passe temporaire est généré." />
+            <CardHeader title="Nouveau compte" description="Créez le compte d'un membre de l'équipe et communiquez-lui ses identifiants." />
             <CreateUserForm action={createUser}>
               <Field label="Nom complet"><input name="name" required className="field" /></Field>
               <Field label="E-mail"><input name="email" type="email" required className="field" /></Field>
@@ -161,6 +161,7 @@ export default async function TeamPage() {
                   {roles.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
                 </select>
               </Field>
+              <PasswordField />
               <div>
                 <p className="label">Couleur dans l&apos;agenda</p>
                 <ColorPicker />

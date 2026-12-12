@@ -5,7 +5,7 @@ import type { Role } from "@prisma/client";
 import { db } from "@/lib/db";
 import { assertPermission } from "@/lib/auth/dal";
 import { assignableRoles, canManageUser, ROLE_LABELS } from "@/lib/auth/permissions";
-import { generatePassword, hashPassword } from "@/lib/auth/password";
+import { generatePassword, hashPassword, passwordIssues } from "@/lib/auth/password";
 import { destroyAllSessions } from "@/lib/auth/session";
 import { logActivity } from "@/lib/activity";
 import { bool, guard, optStr, revalidateAdmin, str, type ActionResult } from "./helpers";
@@ -32,21 +32,28 @@ export async function createUser(_prev: ActionResult, form: FormData): Promise<A
     });
     if (!assignableRoles(actor.role).includes(data.role)) return { ok: false, error: "Vous ne pouvez pas attribuer ce rôle." };
     if (await db.user.findUnique({ where: { email: data.email } })) return { ok: false, error: "Un compte existe déjà avec cet e-mail." };
-    const password = generatePassword();
-    const user = await db.user.create({ data: { ...data, passwordHash: await hashPassword(password), mustChangePassword: true } });
+    const chosen = String(form.get("password") ?? "");
+    if (chosen) {
+      const issue = passwordIssues(chosen);
+      if (issue) return { ok: false, error: issue };
+    }
+    const password = chosen || generatePassword();
+    // A generated password is always temporary; a chosen one only if the owner asks for it.
+    const mustChangePassword = !chosen || bool(form.get("mustChange"));
+    const user = await db.user.create({ data: { ...data, passwordHash: await hashPassword(password), mustChangePassword } });
     await logActivity(actor.id, "user.create", { entity: "User", entityId: user.id, summary: `Compte ${user.name} (${ROLE_LABELS[user.role]}) créé` });
     revalidateAdmin();
     return {
       ok: true,
       message: `Compte créé. Communiquez ces identifiants à ${user.name} — le mot de passe ne sera plus affiché.`,
-      data: { email: user.email, password },
+      data: { email: user.email, password, temporary: mustChangePassword },
     };
   });
 }
 
 async function loadTarget(actorRole: Role, id: string) {
   const target = await db.user.findUniqueOrThrow({ where: { id } });
-  if (!canManageUser(actorRole, target.role)) throw new Error("forbidden");
+  if (!canManageUser(actorRole)) throw new Error("forbidden");
   return target;
 }
 

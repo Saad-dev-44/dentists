@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
 import { login } from "@/lib/actions/admin/auth";
+import { keepValues } from "@/lib/submit";
 
 export function LoginForm() {
   const [state, action, pending] = useActionState(login, null);
@@ -10,10 +11,10 @@ export function LoginForm() {
 
   return (
     <form
-      action={(fd: FormData) => {
+      onSubmit={keepValues((fd) => {
         fd.set("next", new URLSearchParams(window.location.search).get("next") ?? "");
-        return action(fd);
-      }}
+        action(fd);
+      })}
       className="mt-8 space-y-4"
     >
       <label className="block">
