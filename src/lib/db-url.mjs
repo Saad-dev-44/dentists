@@ -5,6 +5,8 @@
 // Plain JS so the build script (scripts/db-migrate.mjs) can share it.
 
 const isPg = (v) => typeof v === "string" && /^postgres(ql)?:\/\//.test(v.trim());
+// Prisma Postgres / Accelerate URL: usable by Prisma Client, not by migrations.
+const isAccelerate = (v) => typeof v === "string" && /^prisma(\+postgres)?:\/\//.test(v.trim());
 
 /** @param {NodeJS.ProcessEnv} env @param {string[]} names @param {string[]} suffixes */
 function find(env, names, suffixes) {
@@ -27,5 +29,6 @@ export function databaseUrls(env = process.env) {
   );
   // Neon: the direct host is the pooled host without "-pooler".
   if (!direct && pooled) direct = pooled.replace("-pooler.", ".");
-  return { pooled: pooled ?? direct, direct };
+  const accelerate = Object.values(env).find(isAccelerate)?.trim();
+  return { pooled: pooled ?? direct ?? accelerate, direct };
 }

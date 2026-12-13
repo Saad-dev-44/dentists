@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { AuthShell } from "@/components/admin/auth-shell";
-import { setupKeyRequired, setupOpen } from "@/lib/setup/status";
+import { DbProblem } from "@/components/admin/db-problem";
+import { dbHealth, setupKeyRequired } from "@/lib/setup/status";
 import { SetupForm } from "./setup-form";
 
 export const instant = false;
@@ -11,7 +12,9 @@ export const instant = false;
 export const metadata: Metadata = { title: "Installation" };
 
 async function SetupGate() {
-  if (!(await setupOpen())) redirect("/admin/login");
+  const health = await dbHealth();
+  if (!health.ok) return <DbProblem health={health} />;
+  if (!health.empty) redirect("/admin/login");
   return <SetupForm keyRequired={setupKeyRequired()} />;
 }
 

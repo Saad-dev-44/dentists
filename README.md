@@ -47,6 +47,17 @@ Le propriétaire choisit le mot de passe du membre (ou le laisse générer) et p
    Cet écran se ferme définitivement dès que le compte propriétaire existe.
 6. Le tableau de bord guide ensuite : **créer les comptes de l'équipe**, vérifier les horaires, compléter les paramètres.
 
+## En cas de problème
+
+Le déploiement **ne bloque jamais** à cause de la base de données :
+sans base (ou base injoignable), le site public est publié avec son contenu par défaut,
+et **`/admin` affiche ce qui ne va pas et comment le corriger** (base non connectée,
+tables manquantes, base injoignable). Le log du build signale aussi le problème par un encadré `⚠`.
+
+- Après avoir connecté une base ou modifié une variable : **Redeploy** (les variables ne s'appliquent qu'aux nouveaux déploiements).
+- « Redeploy » sur un ancien déploiement reconstruit **l'ancien commit** : vérifier la ligne `Cloning … Commit:` du log.
+- `STRICT_MIGRATIONS=1` : faire échouer le build si les migrations échouent.
+
 ## Développement local
 
 Prérequis : Node.js 20+ et PostgreSQL.
