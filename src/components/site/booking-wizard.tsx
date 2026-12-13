@@ -1,20 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, useTransition } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  CalendarDays,
-  CalendarPlus,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  Loader2,
-  Phone,
-  Stethoscope,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, CalendarPlus, Check, ChevronLeft, ChevronRight, Clock, Loader2, Phone, Stethoscope } from "lucide-react";
 import { cn, telHref } from "@/lib/utils";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { submitBooking, type BookingResult } from "@/lib/actions/public";
@@ -34,17 +21,7 @@ function fromKey(k: string) {
   return new Date(y!, m! - 1, d!);
 }
 
-export function BookingWizard({
-  locale,
-  services,
-  t,
-  phone,
-}: {
-  locale: Locale;
-  services: Svc[];
-  t: Dictionary["booking"];
-  phone: string;
-}) {
+export function BookingWizard({ locale, services, t, phone }: { locale: Locale; services: Svc[]; t: Dictionary["booking"]; phone: string }) {
   const [step, setStep] = useState(0);
   const [serviceId, setServiceId] = useState<string | null>(null);
   const [serviceChosen, setServiceChosen] = useState(false);
@@ -91,8 +68,7 @@ export function BookingWizard({
   }, [date, serviceId]);
 
   const service = services.find((s) => s.id === serviceId) ?? null;
-  const fmtDate = (k: string) =>
-    new Intl.DateTimeFormat(intl[locale], { weekday: "long", day: "numeric", month: "long" }).format(fromKey(k));
+  const fmtDate = (k: string) => new Intl.DateTimeFormat(intl[locale], { weekday: "long", day: "numeric", month: "long" }).format(fromKey(k));
 
   const submit = () => {
     setError(null);
@@ -166,191 +142,206 @@ export function BookingWizard({
                 {i < step ? <Check className="size-3.5" strokeWidth={3} /> : i + 1}
               </span>
               <span className="hidden sm:inline">{label}</span>
-              {i === step && <motion.span layoutId="step-underline" className="absolute inset-x-4 bottom-0 h-0.5 rounded-full bg-brand-500" />}
+              {i === step && <span className="absolute inset-x-4 bottom-0 h-0.5 animate-fade-in rounded-full bg-brand-500" />}
             </button>
           ))}
         </div>
 
         <div className="p-5 sm:p-8">
-          <AnimatePresence mode="wait">
-            <motion.div key={step} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.25 }}>
-              {step === 0 && (
-                <div>
-                  <h2 className="text-xl font-extrabold">{t.chooseService}</h2>
-                  <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                    {services.map((s) => (
-                      <button
-                        key={s.id}
-                        type="button"
-                        onClick={() => {
-                          setServiceId(s.id);
-                          setServiceChosen(true);
-                          setTime(null);
-                          setStep(1);
-                        }}
-                        className={cn(
-                          "flex items-center gap-4 rounded-2xl border p-4 text-start transition hover:border-brand-300 hover:bg-brand-50/40",
-                          serviceId === s.id && serviceChosen ? "border-brand-500 bg-brand-50 ring-4 ring-brand-500/10" : "border-ink/10",
-                        )}
-                      >
-                        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white text-brand-600 shadow-soft">
-                          <ServiceIcon name={s.icon} className="size-5" />
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block truncate font-bold">{s.name}</span>
-                          <span className="flex items-center gap-1 text-xs text-ink/50">
-                            <Clock className="size-3" /> ~{s.duration} min
-                          </span>
-                        </span>
-                      </button>
-                    ))}
+          <div key={step} className="animate-fade-in">
+            {step === 0 && (
+              <div>
+                <h2 className="text-xl font-extrabold">{t.chooseService}</h2>
+                <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                  {services.map((s) => (
                     <button
+                      key={s.id}
                       type="button"
                       onClick={() => {
-                        setServiceId(null);
+                        setServiceId(s.id);
                         setServiceChosen(true);
+                        setTime(null);
                         setStep(1);
                       }}
                       className={cn(
-                        "flex items-center gap-4 rounded-2xl border border-dashed p-4 text-start transition hover:border-brand-300 sm:col-span-2",
-                        serviceChosen && !serviceId ? "border-brand-500 bg-brand-50" : "border-ink/15",
+                        "flex items-center gap-4 rounded-2xl border p-4 text-start transition hover:border-brand-300 hover:bg-brand-50/40",
+                        serviceId === s.id && serviceChosen ? "border-brand-500 bg-brand-50 ring-4 ring-brand-500/10" : "border-ink/10",
                       )}
                     >
-                      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-ink text-white">
-                        <Stethoscope className="size-5" />
+                      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white text-brand-600 shadow-soft">
+                        <ServiceIcon name={s.icon} className="size-5" />
                       </span>
-                      <span className="font-bold">{t.notSure}</span>
+                      <span className="min-w-0">
+                        <span className="block truncate font-bold">{s.name}</span>
+                        <span className="flex items-center gap-1 text-xs text-ink/50">
+                          <Clock className="size-3" /> ~{s.duration} min
+                        </span>
+                      </span>
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setServiceId(null);
+                      setServiceChosen(true);
+                      setStep(1);
+                    }}
+                    className={cn(
+                      "flex items-center gap-4 rounded-2xl border border-dashed p-4 text-start transition hover:border-brand-300 sm:col-span-2",
+                      serviceChosen && !serviceId ? "border-brand-500 bg-brand-50" : "border-ink/15",
+                    )}
+                  >
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-ink text-white">
+                      <Stethoscope className="size-5" />
+                    </span>
+                    <span className="font-bold">{t.notSure}</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {step === 1 && (
+              <div>
+                <h2 className="text-xl font-extrabold">{t.chooseDate}</h2>
+                {win ? (
+                  <Calendar
+                    win={win}
+                    locale={locale}
+                    weekdays={t.weekdaysShort}
+                    value={date}
+                    onChange={(k) => {
+                      setDate(k);
+                      setTime(null);
+                      setStep(2);
+                    }}
+                  />
+                ) : (
+                  <div className="mt-6 h-80 animate-pulse rounded-3xl bg-ink/5" />
+                )}
+              </div>
+            )}
+
+            {step === 2 && date && (
+              <div>
+                <h2 className="text-xl font-extrabold">{t.chooseTime}</h2>
+                <p className="mt-1 text-sm font-semibold text-brand-600 first-letter:uppercase">{fmtDate(date)}</p>
+                {!slots ? (
+                  <p className="mt-8 flex items-center gap-2 text-sm text-ink/50">
+                    <Loader2 className="size-4 animate-spin" /> {t.loading}
+                  </p>
+                ) : slots.filter((s) => s.available).length === 0 ? (
+                  <div className="mt-8 rounded-2xl bg-mist p-6 text-sm text-ink-soft">
+                    {t.noSlots}
+                    <button type="button" onClick={() => setStep(1)} className="mt-3 block font-bold text-brand-600">
+                      ← {t.chooseDate}
                     </button>
                   </div>
-                </div>
-              )}
-
-              {step === 1 && (
-                <div>
-                  <h2 className="text-xl font-extrabold">{t.chooseDate}</h2>
-                  {win ? (
-                    <Calendar
-                      win={win}
-                      locale={locale}
-                      weekdays={t.weekdaysShort}
-                      value={date}
-                      onChange={(k) => {
-                        setDate(k);
-                        setTime(null);
-                        setStep(2);
-                      }}
-                    />
-                  ) : (
-                    <div className="mt-6 h-80 animate-pulse rounded-3xl bg-ink/5" />
-                  )}
-                </div>
-              )}
-
-              {step === 2 && date && (
-                <div>
-                  <h2 className="text-xl font-extrabold">{t.chooseTime}</h2>
-                  <p className="mt-1 text-sm font-semibold text-brand-600 first-letter:uppercase">{fmtDate(date)}</p>
-                  {!slots ? (
-                    <p className="mt-8 flex items-center gap-2 text-sm text-ink/50">
-                      <Loader2 className="size-4 animate-spin" /> {t.loading}
-                    </p>
-                  ) : slots.filter((s) => s.available).length === 0 ? (
-                    <div className="mt-8 rounded-2xl bg-mist p-6 text-sm text-ink-soft">
-                      {t.noSlots}
-                      <button type="button" onClick={() => setStep(1)} className="mt-3 block font-bold text-brand-600">
-                        ← {t.chooseDate}
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="mt-6 space-y-6">
-                      {[
-                        { label: t.morning, list: slots.filter((s) => s.time < "13:00") },
-                        { label: t.afternoon, list: slots.filter((s) => s.time >= "13:00") },
-                      ]
-                        .filter((g) => g.list.length)
-                        .map((g) => (
-                          <div key={g.label}>
-                            <p className="mb-3 text-xs font-bold tracking-widest text-ink/40 uppercase">{g.label}</p>
-                            <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-                              {g.list.map((s) => (
-                                <button
-                                  key={s.time}
-                                  type="button"
-                                  disabled={!s.available}
-                                  onClick={() => {
-                                    setTime(s.time);
-                                    setStep(3);
-                                  }}
-                                  className={cn(
-                                    "rounded-xl border py-3 text-sm font-bold tabular-nums transition",
-                                    time === s.time
-                                      ? "border-brand-500 bg-brand-500 text-white shadow-glow"
-                                      : s.available
-                                        ? "border-ink/10 hover:border-brand-400 hover:text-brand-600"
-                                        : "cursor-not-allowed border-transparent bg-ink/[0.03] text-ink/20 line-through",
-                                  )}
-                                  dir="ltr"
-                                >
-                                  {s.time}
-                                </button>
-                              ))}
-                            </div>
+                ) : (
+                  <div className="mt-6 space-y-6">
+                    {[
+                      { label: t.morning, list: slots.filter((s) => s.time < "13:00") },
+                      { label: t.afternoon, list: slots.filter((s) => s.time >= "13:00") },
+                    ]
+                      .filter((g) => g.list.length)
+                      .map((g) => (
+                        <div key={g.label}>
+                          <p className="mb-3 text-xs font-bold tracking-widest text-ink/40 uppercase">{g.label}</p>
+                          <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+                            {g.list.map((s) => (
+                              <button
+                                key={s.time}
+                                type="button"
+                                disabled={!s.available}
+                                onClick={() => {
+                                  setTime(s.time);
+                                  setStep(3);
+                                }}
+                                className={cn(
+                                  "rounded-xl border py-3 text-sm font-bold tabular-nums transition",
+                                  time === s.time
+                                    ? "border-brand-500 bg-brand-500 text-white shadow-glow"
+                                    : s.available
+                                      ? "border-ink/10 hover:border-brand-400 hover:text-brand-600"
+                                      : "cursor-not-allowed border-transparent bg-ink/[0.03] text-ink/20 line-through",
+                                )}
+                                dir="ltr"
+                              >
+                                {s.time}
+                              </button>
+                            ))}
                           </div>
-                        ))}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {step === 3 && (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    submit();
-                  }}
-                >
-                  <h2 className="text-xl font-extrabold">{t.yourDetails}</h2>
-                  <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                    <Field label={t.firstName} value={form.firstName} onChange={(v) => setForm({ ...form, firstName: v })} required autoComplete="given-name" />
-                    <Field label={t.lastName} value={form.lastName} onChange={(v) => setForm({ ...form, lastName: v })} required autoComplete="family-name" />
-                    <Field label={t.phone} value={form.phone} onChange={(v) => setForm({ ...form, phone: v })} required type="tel" autoComplete="tel" placeholder="06 00 00 00 00" dir="ltr" />
-                    <Field label={t.email} value={form.email} onChange={(v) => setForm({ ...form, email: v })} type="email" autoComplete="email" dir="ltr" />
-                    <label className="sm:col-span-2">
-                      <span className="label">{t.note}</span>
-                      <textarea
-                        className="field min-h-24 resize-y"
-                        value={form.note}
-                        onChange={(e) => setForm({ ...form, note: e.target.value })}
-                        placeholder={t.notePlaceholder}
-                        maxLength={1000}
-                      />
-                    </label>
-                    {/* honeypot */}
-                    <input type="text" tabIndex={-1} autoComplete="off" className="hidden" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} aria-hidden />
-                    <label className="flex items-start gap-3 text-sm text-ink-soft sm:col-span-2">
-                      <input
-                        type="checkbox"
-                        required
-                        checked={form.consent}
-                        onChange={(e) => setForm({ ...form, consent: e.target.checked })}
-                        className="mt-0.5 size-5 rounded accent-brand-500"
-                      />
-                      {t.consent}
-                    </label>
+                        </div>
+                      ))}
                   </div>
-                  {error && <p className="mt-5 rounded-xl bg-accent-50 px-4 py-3 text-sm font-semibold text-accent-600">{error}</p>}
-                  <button
-                    type="submit"
-                    disabled={pending}
-                    className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-500 px-7 py-4 text-base font-bold text-white shadow-glow transition hover:bg-brand-600 disabled:opacity-60 sm:w-auto"
-                  >
-                    {pending ? <Loader2 className="size-5 animate-spin" /> : <Check className="size-5" />}
-                    {t.submit}
-                  </button>
-                </form>
-              )}
-            </motion.div>
-          </AnimatePresence>
+                )}
+              </div>
+            )}
+
+            {step === 3 && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  submit();
+                }}
+              >
+                <h2 className="text-xl font-extrabold">{t.yourDetails}</h2>
+                <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                  <Field label={t.firstName} value={form.firstName} onChange={(v) => setForm({ ...form, firstName: v })} required autoComplete="given-name" />
+                  <Field label={t.lastName} value={form.lastName} onChange={(v) => setForm({ ...form, lastName: v })} required autoComplete="family-name" />
+                  <Field
+                    label={t.phone}
+                    value={form.phone}
+                    onChange={(v) => setForm({ ...form, phone: v })}
+                    required
+                    type="tel"
+                    autoComplete="tel"
+                    placeholder="06 00 00 00 00"
+                    dir="ltr"
+                  />
+                  <Field label={t.email} value={form.email} onChange={(v) => setForm({ ...form, email: v })} type="email" autoComplete="email" dir="ltr" />
+                  <label className="sm:col-span-2">
+                    <span className="label">{t.note}</span>
+                    <textarea
+                      className="field min-h-24 resize-y"
+                      value={form.note}
+                      onChange={(e) => setForm({ ...form, note: e.target.value })}
+                      placeholder={t.notePlaceholder}
+                      maxLength={1000}
+                    />
+                  </label>
+                  {/* honeypot */}
+                  <input
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    className="hidden"
+                    value={form.website}
+                    onChange={(e) => setForm({ ...form, website: e.target.value })}
+                    aria-hidden
+                  />
+                  <label className="flex items-start gap-3 text-sm text-ink-soft sm:col-span-2">
+                    <input
+                      type="checkbox"
+                      required
+                      checked={form.consent}
+                      onChange={(e) => setForm({ ...form, consent: e.target.checked })}
+                      className="mt-0.5 size-5 rounded accent-brand-500"
+                    />
+                    {t.consent}
+                  </label>
+                </div>
+                {error && <p className="mt-5 rounded-xl bg-accent-50 px-4 py-3 text-sm font-semibold text-accent-600">{error}</p>}
+                <button
+                  type="submit"
+                  disabled={pending}
+                  className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-500 px-7 py-4 text-base font-bold text-white shadow-glow transition hover:bg-brand-600 disabled:opacity-60 sm:w-auto"
+                >
+                  {pending ? <Loader2 className="size-5 animate-spin" /> : <Check className="size-5" />}
+                  {t.submit}
+                </button>
+              </form>
+            )}
+          </div>
 
           {step > 0 && step < 3 && (
             <div className="mt-8 flex justify-between border-t border-ink/5 pt-5">
@@ -375,8 +366,20 @@ export function BookingWizard({
         <div className="card p-6 lg:sticky lg:top-28">
           <p className="text-xs font-bold tracking-widest text-ink/40 uppercase">{t.summary}</p>
           <dl className="mt-4 space-y-4 text-sm">
-            <SummaryRow icon={<Stethoscope className="size-4" />} label={t.steps[0]!} value={serviceChosen ? (service?.name ?? t.notSure) : null} onEdit={() => setStep(0)} edit={t.change} />
-            <SummaryRow icon={<CalendarDays className="size-4" />} label={t.steps[1]!} value={date ? fmtDate(date) : null} onEdit={() => setStep(1)} edit={t.change} />
+            <SummaryRow
+              icon={<Stethoscope className="size-4" />}
+              label={t.steps[0]!}
+              value={serviceChosen ? (service?.name ?? t.notSure) : null}
+              onEdit={() => setStep(0)}
+              edit={t.change}
+            />
+            <SummaryRow
+              icon={<CalendarDays className="size-4" />}
+              label={t.steps[1]!}
+              value={date ? fmtDate(date) : null}
+              onEdit={() => setStep(1)}
+              edit={t.change}
+            />
             <SummaryRow icon={<Clock className="size-4" />} label={t.steps[2]!} value={time} onEdit={() => date && setStep(2)} edit={t.change} />
           </dl>
         </div>
@@ -395,7 +398,9 @@ export function BookingWizard({
 function SummaryRow({ icon, label, value, onEdit, edit }: { icon: React.ReactNode; label: string; value: string | null; onEdit: () => void; edit: string }) {
   return (
     <div className="flex items-start gap-3">
-      <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg", value ? "bg-brand-50 text-brand-600" : "bg-ink/5 text-ink/30")}>{icon}</span>
+      <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg", value ? "bg-brand-50 text-brand-600" : "bg-ink/5 text-ink/30")}>
+        {icon}
+      </span>
       <div className="min-w-0 flex-1">
         <dt className="text-xs text-ink/40">{label}</dt>
         <dd className={cn("font-bold first-letter:uppercase", !value && "text-ink/25")}>{value ?? "—"}</dd>
@@ -460,10 +465,22 @@ function Calendar({
           {new Intl.DateTimeFormat(intl[locale], { month: "long", year: "numeric" }).format(cursor)}
         </p>
         <div className="flex gap-1">
-          <button type="button" disabled={!canPrev} onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1))} className="flex size-10 items-center justify-center rounded-full border border-ink/10 disabled:opacity-30" aria-label="Previous month">
+          <button
+            type="button"
+            disabled={!canPrev}
+            onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1))}
+            className="flex size-10 items-center justify-center rounded-full border border-ink/10 disabled:opacity-30"
+            aria-label="Previous month"
+          >
             <ChevronLeft className="size-4 rtl:-scale-x-100" />
           </button>
-          <button type="button" disabled={!canNext} onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1))} className="flex size-10 items-center justify-center rounded-full border border-ink/10 disabled:opacity-30" aria-label="Next month">
+          <button
+            type="button"
+            disabled={!canNext}
+            onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1))}
+            className="flex size-10 items-center justify-center rounded-full border border-ink/10 disabled:opacity-30"
+            aria-label="Next month"
+          >
             <ChevronRight className="size-4 rtl:-scale-x-100" />
           </button>
         </div>
@@ -526,7 +543,11 @@ function Success({
   }).format(start);
 
   const downloadIcs = () => {
-    const f = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    const f = (d: Date) =>
+      d
+        .toISOString()
+        .replace(/[-:]/g, "")
+        .replace(/\.\d{3}/, "");
     const ics = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
@@ -551,16 +572,11 @@ function Success({
   };
 
   return (
-    <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="card mx-auto max-w-2xl overflow-hidden text-center">
+    <div className="card mx-auto max-w-2xl animate-fade-in overflow-hidden text-center">
       <div className="bg-gradient-to-br from-brand-500 to-brand-700 px-8 py-12 text-white">
-        <motion.span
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          transition={{ type: "spring", delay: 0.15 }}
-          className="mx-auto flex size-16 items-center justify-center rounded-full bg-white text-brand-600"
-        >
+        <span className="animate-pop mx-auto flex size-16 items-center justify-center rounded-full bg-white text-brand-600">
           <Check className="size-8" strokeWidth={3} />
-        </motion.span>
+        </span>
         <h2 className="mt-6 text-3xl font-extrabold">{t.successTitle}</h2>
         <p className="mx-auto mt-3 max-w-md text-white/80">{t.successText}</p>
       </div>
@@ -568,7 +584,9 @@ function Success({
         <div className="grid gap-3 text-start sm:grid-cols-2">
           <div className="rounded-2xl bg-mist p-4">
             <p className="text-xs text-ink/50">{t.reference}</p>
-            <p className="font-mono text-lg font-bold tracking-wider" dir="ltr">{result.reference}</p>
+            <p className="font-mono text-lg font-bold tracking-wider" dir="ltr">
+              {result.reference}
+            </p>
           </div>
           <div className="rounded-2xl bg-mist p-4">
             <p className="text-xs text-ink/50">{serviceName}</p>
@@ -576,7 +594,11 @@ function Success({
           </div>
         </div>
         <div className="flex flex-col justify-center gap-3 pt-2 sm:flex-row">
-          <button type="button" onClick={downloadIcs} className="inline-flex items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-bold text-white">
+          <button
+            type="button"
+            onClick={downloadIcs}
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-bold text-white"
+          >
             <CalendarPlus className="size-4" /> {t.addToCalendar}
           </button>
           <button type="button" onClick={onReset} className="rounded-full border border-ink/10 px-6 py-3 text-sm font-bold">
@@ -584,6 +606,6 @@ function Success({
           </button>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

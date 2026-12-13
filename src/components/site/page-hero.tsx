@@ -6,7 +6,7 @@ export function PageHero({ eyebrow, title, subtitle, children }: { eyebrow: stri
       <div className="grid-lines mask-fade-b absolute inset-0 -z-10 opacity-60" />
       <div className="absolute -top-40 start-1/3 -z-10 size-[30rem] rounded-full bg-brand-200/50 blur-3xl" />
       <div className="container-x">
-        <Reveal>
+        <Reveal now>
           <span className="eyebrow">{eyebrow}</span>
           <h1 className="h-display mt-5 max-w-4xl">{title}</h1>
           {subtitle && <p className="lead mt-5 max-w-2xl">{subtitle}</p>}

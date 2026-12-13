@@ -22,22 +22,22 @@ export async function Hero({ locale }: { locale: Locale }) {
 
       <div className="container-x grid items-center gap-14 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-6">
-          <Reveal>
+          <Reveal now>
             <span className="eyebrow">
               <span className="size-1.5 rounded-full bg-accent-500" />
               {t.hero.eyebrow}
             </span>
           </Reveal>
-          <Reveal delay={0.05}>
+          <Reveal now delay={0.05}>
             <h1 className="h-display mt-6">
               {t.hero.titleA}{" "}
               <span className="serif-accent bg-gradient-to-r from-brand-600 to-brand-400 bg-clip-text text-transparent">{t.hero.titleB}</span>
             </h1>
           </Reveal>
-          <Reveal delay={0.1}>
+          <Reveal now delay={0.1}>
             <p className="lead mt-6 max-w-xl">{t.hero.subtitle}</p>
           </Reveal>
-          <Reveal delay={0.15}>
+          <Reveal now delay={0.15}>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <Link
                 href={`/${locale}/booking`}
@@ -56,7 +56,7 @@ export async function Hero({ locale }: { locale: Locale }) {
               </a>
             </div>
           </Reveal>
-          <Reveal delay={0.2}>
+          <Reveal now delay={0.2}>
             <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
               <div className="flex items-center gap-3">
                 <span className="flex size-11 items-center justify-center rounded-full bg-white shadow-soft">
@@ -80,7 +80,7 @@ export async function Hero({ locale }: { locale: Locale }) {
         </div>
 
         <div className="relative lg:col-span-6">
-          <Reveal y={40}>
+          <div>
             <div className="relative">
               <div className="relative aspect-[4/3.4] overflow-hidden rounded-5xl bg-brand-100 shadow-lift sm:aspect-[4/3.2]">
                 <Image
@@ -117,7 +117,7 @@ export async function Hero({ locale }: { locale: Locale }) {
                 <span className="text-sm font-bold">{t.hero.chipA}</span>
               </Link>
             </div>
-          </Reveal>
+          </div>
         </div>
       </div>
     </section>

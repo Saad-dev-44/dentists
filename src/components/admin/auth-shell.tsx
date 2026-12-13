@@ -18,7 +18,7 @@ export function AuthShell({
     <div className="grid min-h-full lg:grid-cols-2">
       <div className="flex flex-col justify-center px-6 py-12 sm:px-12 lg:px-20">
         <div className="mx-auto w-full max-w-sm">
-          <Image src="/images/logo.png" alt="Dr. Akram Lefrarni" width={1000} height={555} className="h-16 w-auto" priority />
+          <Image src="/images/logo.png" alt="Dr. Akram Lefrarni" width={180} height={100} sizes="120px" className="h-16 w-auto" priority />
           <h1 className="mt-10 text-3xl font-extrabold tracking-tight">{title}</h1>
           <div className="mt-2 text-sm text-ink/50">{intro}</div>
           {children}

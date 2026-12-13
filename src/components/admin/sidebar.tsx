@@ -61,7 +61,7 @@ export function Sidebar({ items, user }: { items: NavItem[]; user: { name: strin
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between px-5 pt-6 pb-4">
         <Link href="/admin" className="flex items-center gap-3">
-          <Image src="/images/logo.png" alt="" width={1000} height={555} className="h-10 w-auto" />
+          <Image src="/images/logo.png" alt="" width={180} height={100} sizes="80px" className="h-10 w-auto" />
         </Link>
         <button className="rounded-lg p-2 text-ink/40 lg:hidden" onClick={() => setOpen(false)} aria-label="Fermer">
           <X className="size-5" />
@@ -123,7 +123,7 @@ export function Sidebar({ items, user }: { items: NavItem[]; user: { name: strin
     <>
       {/* mobile top bar */}
       <div className="fixed inset-x-0 top-0 z-30 flex items-center justify-between border-b border-ink/5 bg-white/85 px-4 py-3 backdrop-blur-xl lg:hidden">
-        <Image src="/images/logo.png" alt="" width={1000} height={555} className="h-9 w-auto" />
+        <Image src="/images/logo.png" alt="" width={180} height={100} sizes="70px" className="h-9 w-auto" />
         <button onClick={() => setOpen(true)} className="flex size-10 items-center justify-center rounded-xl bg-ink text-white" aria-label="Menu">
           <Menu className="size-5" />
         </button>

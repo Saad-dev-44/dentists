@@ -56,7 +56,7 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
             <ArrowLeft className="size-4 rtl:-scale-x-100" /> {t.nav.services}
           </Link>
           <div className="mt-8 grid gap-12 lg:grid-cols-12">
-            <Reveal className="lg:col-span-7">
+            <Reveal now className="lg:col-span-7">
               <span className="flex size-16 items-center justify-center rounded-3xl bg-white text-brand-600 shadow-soft">
                 <ServiceIcon name={service.icon} className="size-7" strokeWidth={1.7} />
               </span>
@@ -68,7 +68,7 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
                 ))}
               </div>
             </Reveal>
-            <Reveal delay={0.08} className="lg:col-span-5">
+            <Reveal now delay={0.08} className="lg:col-span-5">
               <div className="card sticky top-28 p-7">
                 <p className="flex items-center gap-2 text-sm text-ink/50">
                   <Clock className="size-4" /> {t.services.duration}

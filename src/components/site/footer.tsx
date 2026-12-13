@@ -26,7 +26,7 @@ export async function Footer({ locale }: { locale: Locale }) {
       <div className="container-x relative grid gap-12 pt-20 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <div className="inline-flex rounded-3xl bg-white p-4">
-            <Image src="/images/logo.png" alt={settings.clinicName} width={1000} height={555} className="h-14 w-auto" />
+            <Image src="/images/logo.png" alt={settings.clinicName} width={180} height={100} sizes="110px" className="h-14 w-auto" />
           </div>
           <p className="mt-6 max-w-sm text-sm leading-relaxed text-white/60">{t.footer.tagline}</p>
           <div className="mt-6 flex gap-2">

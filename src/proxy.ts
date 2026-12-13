@@ -44,7 +44,9 @@ export function proxy(req: NextRequest) {
 
 export const config = {
   matcher: [
-    // everything except API, Next internals, metadata files and static assets
-    "/((?!api|_next/static|_next/image|images|uploads|favicon.ico|icon.png|apple-icon.png|sitemap.xml|robots.txt|manifest.webmanifest|opengraph-image|.*\\..*).*)",
+    // Only where the proxy has work to do: /admin and paths WITHOUT a locale.
+    // Localized pages (/fr, /ar/…, /en/…) are served straight from the CDN
+    // without invoking a function — the biggest win for page load time.
+    "/((?!(?:fr|ar|en)(?:/|$)|api|_next/static|_next/image|images|uploads|favicon.ico|icon.png|apple-icon.png|sitemap.xml|robots.txt|manifest.webmanifest|opengraph-image|.*\\..*).*)",
   ],
 };
