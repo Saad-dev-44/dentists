@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
+import { preload } from "react-dom";
 import "../globals.css";
 import { fontVariables } from "@/lib/fonts";
 import { dirOf, getDictionary, hasLocale, locales, pick } from "@/lib/i18n";
@@ -51,6 +52,11 @@ export default async function PublicLayout({ children, params }: LayoutProps<"/[
   if (!hasLocale(lang)) notFound();
   const t = getDictionary(lang);
   const settings = await getSettings();
+
+  if (lang === "ar") {
+    // Arabic pages: fetch the Arabic font right away (regular + bold cover most text).
+    for (const w of [400, 700]) preload(`/fonts/plex-arabic-${w}.woff2`, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
+  }
 
   return (
     <html lang={lang} dir={dirOf(lang)} className={`${fontVariables} h-full`}>

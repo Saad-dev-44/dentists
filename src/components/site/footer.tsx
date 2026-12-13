@@ -22,7 +22,7 @@ export async function Footer({ locale }: { locale: Locale }) {
   ];
   return (
     <footer className="relative overflow-hidden bg-ink pb-28 text-white lg:pb-10">
-      <div className="pointer-events-none absolute -top-40 start-1/2 h-80 w-[60rem] -translate-x-1/2 rounded-full bg-brand-500/20 blur-3xl rtl:translate-x-1/2" />
+      <div className="pointer-events-none absolute -top-40 start-1/2 h-80 w-[60rem] -translate-x-1/2 bg-radial-[closest-side] from-brand-500/20 from-25% to-transparent rtl:translate-x-1/2" />
       <div className="container-x relative grid gap-12 pt-20 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <div className="inline-flex rounded-3xl bg-white p-4">

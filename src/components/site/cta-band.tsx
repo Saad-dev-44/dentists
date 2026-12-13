@@ -15,7 +15,7 @@ export async function CtaBand({ locale }: { locale: Locale }) {
         <div className="noise relative isolate overflow-hidden rounded-5xl bg-brand-950 px-6 py-16 text-center sm:px-16 sm:py-24">
           <Image src="/images/cases/case-05.jpg" alt="" fill className="-z-20 object-cover opacity-25" sizes="100vw" />
           <div className="absolute inset-0 -z-10 bg-gradient-to-br from-brand-950 via-brand-950/90 to-brand-700/70" />
-          <div className="absolute -top-24 -end-24 -z-10 size-96 rounded-full bg-brand-400/30 blur-3xl" />
+          <div className="absolute -top-24 -end-24 -z-10 size-96 bg-radial-[closest-side] from-brand-400/30 from-25% to-transparent" />
           <h2 className="h-section mx-auto max-w-3xl text-white">{t.cta.title}</h2>
           <p className="mx-auto mt-5 max-w-xl text-lg text-white/70">{t.cta.text}</p>
           <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">

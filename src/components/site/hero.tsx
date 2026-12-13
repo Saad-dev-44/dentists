@@ -17,8 +17,8 @@ export async function Hero({ locale }: { locale: Locale }) {
     <section className="relative isolate overflow-hidden pt-28 pb-16 sm:pt-36 lg:pb-24">
       {/* ambient background */}
       <div className="grid-lines mask-fade-b absolute inset-0 -z-10 opacity-70" />
-      <div className="absolute -top-32 -start-40 -z-10 size-[36rem] rounded-full bg-brand-200/50 blur-3xl" />
-      <div className="absolute top-40 -end-40 -z-10 size-[28rem] rounded-full bg-accent-100/70 blur-3xl" />
+      <div className="absolute -top-32 -start-40 -z-10 size-[36rem] bg-radial-[closest-side] from-brand-200/50 from-25% to-transparent" />
+      <div className="absolute top-40 -end-40 -z-10 size-[28rem] bg-radial-[closest-side] from-accent-100/70 from-25% to-transparent" />
 
       <div className="container-x grid items-center gap-14 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-6">

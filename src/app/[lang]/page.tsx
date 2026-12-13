@@ -83,7 +83,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
       {/* Process */}
       <section className="noise relative overflow-hidden bg-ink py-20 sm:py-28">
-        <div className="absolute -top-32 end-0 size-[30rem] rounded-full bg-brand-500/20 blur-3xl" />
+        <div className="absolute -top-32 end-0 size-[30rem] bg-radial-[closest-side] from-brand-500/20 from-25% to-transparent" />
         <div className="container-x relative">
           <SectionHeading eyebrow={t.services.eyebrow} title={t.services.whyTitle} invert className="mb-12" />
           <ProcessSteps locale={lang} />

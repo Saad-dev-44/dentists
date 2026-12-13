@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { ArrowLeft, ArrowRight, CalendarDays, CalendarPlus, Check, ChevronLeft, ChevronRight, Clock, Loader2, Phone, Stethoscope } from "lucide-react";
-import { cn, telHref } from "@/lib/utils";
+import { cx } from "@/lib/cx";
+import { telHref } from "@/lib/phone";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { submitBooking, type BookingResult } from "@/lib/actions/public";
 import { ServiceIcon } from "./icons";
@@ -128,13 +129,13 @@ export function BookingWizard({ locale, services, t, phone }: { locale: Locale; 
               type="button"
               disabled={i > step}
               onClick={() => setStep(i)}
-              className={cn(
+              className={cx(
                 "relative flex flex-1 items-center justify-center gap-2 px-2 py-4 text-xs font-bold transition sm:text-sm",
                 i === step ? "text-ink" : i < step ? "text-brand-600" : "text-ink/30",
               )}
             >
               <span
-                className={cn(
+                className={cx(
                   "flex size-6 items-center justify-center rounded-full text-[11px]",
                   i < step ? "bg-brand-500 text-white" : i === step ? "bg-ink text-white" : "bg-ink/5",
                 )}
@@ -163,7 +164,7 @@ export function BookingWizard({ locale, services, t, phone }: { locale: Locale; 
                         setTime(null);
                         setStep(1);
                       }}
-                      className={cn(
+                      className={cx(
                         "flex items-center gap-4 rounded-2xl border p-4 text-start transition hover:border-brand-300 hover:bg-brand-50/40",
                         serviceId === s.id && serviceChosen ? "border-brand-500 bg-brand-50 ring-4 ring-brand-500/10" : "border-ink/10",
                       )}
@@ -186,7 +187,7 @@ export function BookingWizard({ locale, services, t, phone }: { locale: Locale; 
                       setServiceChosen(true);
                       setStep(1);
                     }}
-                    className={cn(
+                    className={cx(
                       "flex items-center gap-4 rounded-2xl border border-dashed p-4 text-start transition hover:border-brand-300 sm:col-span-2",
                       serviceChosen && !serviceId ? "border-brand-500 bg-brand-50" : "border-ink/15",
                     )}
@@ -256,7 +257,7 @@ export function BookingWizard({ locale, services, t, phone }: { locale: Locale; 
                                   setTime(s.time);
                                   setStep(3);
                                 }}
-                                className={cn(
+                                className={cx(
                                   "rounded-xl border py-3 text-sm font-bold tabular-nums transition",
                                   time === s.time
                                     ? "border-brand-500 bg-brand-500 text-white shadow-glow"
@@ -398,12 +399,12 @@ export function BookingWizard({ locale, services, t, phone }: { locale: Locale; 
 function SummaryRow({ icon, label, value, onEdit, edit }: { icon: React.ReactNode; label: string; value: string | null; onEdit: () => void; edit: string }) {
   return (
     <div className="flex items-start gap-3">
-      <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg", value ? "bg-brand-50 text-brand-600" : "bg-ink/5 text-ink/30")}>
+      <span className={cx("flex size-8 shrink-0 items-center justify-center rounded-lg", value ? "bg-brand-50 text-brand-600" : "bg-ink/5 text-ink/30")}>
         {icon}
       </span>
       <div className="min-w-0 flex-1">
         <dt className="text-xs text-ink/40">{label}</dt>
-        <dd className={cn("font-bold first-letter:uppercase", !value && "text-ink/25")}>{value ?? "—"}</dd>
+        <dd className={cx("font-bold first-letter:uppercase", !value && "text-ink/25")}>{value ?? "—"}</dd>
       </div>
       {value && (
         <button type="button" onClick={onEdit} className="text-xs font-bold text-brand-600">
@@ -503,7 +504,7 @@ function Calendar({
               type="button"
               disabled={disabled}
               onClick={() => onChange(k)}
-              className={cn(
+              className={cx(
                 "relative aspect-square rounded-2xl text-sm font-bold tabular-nums transition sm:aspect-[1.3]",
                 selected ? "bg-brand-500 text-white shadow-glow" : disabled ? "text-ink/15" : "bg-mist hover:bg-brand-100 hover:text-brand-700",
               )}

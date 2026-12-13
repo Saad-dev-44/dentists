@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cx } from "@/lib/cx";
 
 export type GalleryItem = { id: string; image: string; title: string; category: string | null; categoryLabel: string | null };
 
@@ -51,7 +51,7 @@ export function GalleryGrid({
             <button
               key={key ?? "all"}
               onClick={() => setFilter(key)}
-              className={cn(
+              className={cx(
                 "shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold transition",
                 filter === key ? "bg-ink text-white" : "bg-white text-ink/70 shadow-soft hover:text-ink",
               )}
@@ -63,7 +63,7 @@ export function GalleryGrid({
       )}
 
       <div
-        className={cn(
+        className={cx(
           variant === "grid"
             ? "columns-1 gap-4 sm:columns-2 lg:columns-3 [&>*]:mb-4"
             : "scrollbar-none -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 sm:-mx-8 sm:px-8",
@@ -73,9 +73,9 @@ export function GalleryGrid({
           <button
             key={`${filter ?? "all"}-${item.id}`}
             onClick={() => setActive(i)}
-            className={cn(
-              "group relative block w-full animate-fade-in overflow-hidden rounded-4xl bg-ink/5 text-start",
-              variant === "rail" && "w-[78vw] shrink-0 snap-start sm:w-[22rem]",
+            className={cx(
+              "group relative block animate-fade-in overflow-hidden rounded-4xl bg-ink/5 text-start",
+              variant === "rail" ? "w-[78vw] shrink-0 snap-start sm:w-[22rem]" : "w-full",
             )}
           >
             <Image
@@ -83,9 +83,10 @@ export function GalleryGrid({
               alt={item.title}
               width={900}
               height={1100}
-              priority={variant === "grid" && i < 3}
+              priority={variant === "grid" && i === 0}
+              loading={variant === "grid" && i > 0 && i < 3 ? "eager" : undefined}
               sizes={variant === "rail" ? "(min-width: 640px) 352px, 78vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
-              className={cn("h-auto w-full object-cover transition duration-700 group-hover:scale-105", variant === "rail" && "aspect-[4/5]")}
+              className={cx("h-auto w-full object-cover transition duration-700 group-hover:scale-105", variant === "rail" && "aspect-[4/5]")}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent opacity-80 transition group-hover:opacity-100" />
             <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 text-white">

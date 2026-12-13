@@ -23,7 +23,7 @@ export async function ServicesGrid({ locale, limit }: { locale: Locale; limit?: 
                 big ? "border-transparent bg-ink text-white" : "border-ink/5 bg-white shadow-soft",
               )}
             >
-              {big && <div className="absolute -top-20 -end-20 size-64 rounded-full bg-brand-500/30 blur-3xl transition group-hover:bg-brand-400/40" />}
+              {big && <div className="absolute -top-20 -end-20 size-64 bg-radial-[closest-side] from-brand-500/30 from-25% to-transparent transition group-hover:from-brand-400/40" />}
               <div className="relative flex items-start justify-between">
                 <span
                   className={cn(

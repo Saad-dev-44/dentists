@@ -1,7 +1,7 @@
-import { Manrope, Instrument_Serif, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Manrope, Instrument_Serif } from "next/font/google";
 
-// Only the fonts every page needs are preloaded. The Arabic font has an Arabic
-// unicode-range, so browsers download it only when Arabic text is on screen.
+// Latin fonts (every page). The Arabic font (IBM Plex Sans Arabic) is self-hosted
+// in public/fonts — declared in globals.css, preloaded only on /ar pages.
 export const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
 
 export const instrument = Instrument_Serif({
@@ -12,12 +12,4 @@ export const instrument = Instrument_Serif({
   display: "swap",
 });
 
-export const plexArabic = IBM_Plex_Sans_Arabic({
-  subsets: ["arabic"],
-  weight: ["400", "500", "700"],
-  variable: "--font-plex-arabic",
-  display: "swap",
-  preload: false,
-});
-
-export const fontVariables = `${manrope.variable} ${instrument.variable} ${plexArabic.variable}`;
+export const fontVariables = `${manrope.variable} ${instrument.variable}`;

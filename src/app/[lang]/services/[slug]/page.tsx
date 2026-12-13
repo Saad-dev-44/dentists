@@ -50,7 +50,7 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
     <>
       <section className="relative isolate overflow-hidden pt-32 pb-16 sm:pt-40">
         <div className="grid-lines mask-fade-b absolute inset-0 -z-10 opacity-60" />
-        <div className="absolute -top-40 end-0 -z-10 size-[30rem] rounded-full bg-brand-200/50 blur-3xl" />
+        <div className="absolute -top-40 end-0 -z-10 size-[30rem] bg-radial-[closest-side] from-brand-200/50 from-25% to-transparent" />
         <div className="container-x">
           <Link href={`/${lang}/services`} className="inline-flex items-center gap-2 text-sm font-bold text-ink/50 hover:text-ink">
             <ArrowLeft className="size-4 rtl:-scale-x-100" /> {t.nav.services}

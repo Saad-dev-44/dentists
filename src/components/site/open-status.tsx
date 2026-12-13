@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { cn } from "@/lib/utils";
+import { cx } from "@/lib/cx";
 
 type Hour = { dayOfWeek: number; isOpen: boolean; openTime: string; closeTime: string; breakStart: string | null; breakEnd: string | null };
 
@@ -53,10 +53,10 @@ export function OpenStatus({
     return () => clearInterval(id);
   }, [hours, labels]);
 
-  if (!state) return <span className={cn("inline-block h-5 w-28 animate-pulse rounded-full bg-ink/5", className)} />;
+  if (!state) return <span className={cx("inline-block h-5 w-28 animate-pulse rounded-full bg-ink/5", className)} />;
   return (
-    <span className={cn("inline-flex items-center gap-2 text-sm font-semibold", className)}>
-      <span className={cn("size-2 rounded-full", state.open ? "animate-pulse-dot bg-emerald-500" : "bg-accent-500")} />
+    <span className={cx("inline-flex items-center gap-2 text-sm font-semibold", className)}>
+      <span className={cx("size-2 rounded-full", state.open ? "animate-pulse-dot bg-emerald-500" : "bg-accent-500")} />
       {state.open ? labels.openNow : labels.closedNow}
       {state.detail && <span className="font-normal opacity-60">· {state.detail}</span>}
     </span>
